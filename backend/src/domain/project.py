@@ -1,5 +1,6 @@
 """Domain entry points for the application and its background worker."""
 
+from .booklet import issue_booklet
 from .encoding import fit_history, grouped_out_of_fold
 from .evaluation import holdout_diagnostics
 from .fixtures import demo_rows
@@ -7,7 +8,7 @@ from .records import normalize_rows
 from .reports import comparison_table, frozen_codebook, review_queue, trace_table
 from .settings import SPEC, parse_settings
 
-__all__ = ["SPEC", "demo_rows", "normalize_rows", "analyze"]
+__all__ = ["SPEC", "demo_rows", "normalize_rows", "analyze", "issue_booklet"]
 
 
 def analyze(rows: list[dict], settings: dict) -> dict:

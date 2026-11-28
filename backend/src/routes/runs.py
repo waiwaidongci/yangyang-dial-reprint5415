@@ -1,10 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from src.controllers.dependencies import Actor, Admin, Db, Writer
 from src.controllers.report import report_csv, report_detail
+from src.schemas.booklets import BookletInfo
 from src.schemas.reviews import ReviewCreate, ReviewInfo
 from src.schemas.runs import RunCreate, RunInfo
-from src.services import reviews, runs
+from src.services import booklets, reviews, runs
 
 router = APIRouter(prefix='/runs')
 
@@ -27,6 +28,14 @@ def detail(run_id: int, session: Db, actor: Actor):
 @router.post('/{run_id}/review', response_model=ReviewInfo, status_code=201)
 def review(run_id: int, payload: ReviewCreate, session: Db, actor: Admin):
     return reviews.submit(session, run_id, payload, actor)
+
+
+@router.post('/{run_id}/booklet', response_model=BookletInfo, status_code=201)
+def issue(run_id: int, session: Db, actor: Writer, response: Response):
+    info, created = booklets.issue(session, run_id, actor)
+    if not created:
+        response.status_code = 200
+    return info
 
 
 @router.get('/{run_id}/export/{key}')

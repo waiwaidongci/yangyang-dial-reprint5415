@@ -24,6 +24,8 @@ API 默认监听 `127.0.0.1:19340`。接口文档在 `/api/docs`，机器可读�
 2. `GET /api/spec` 查看 CSV 列、参数和结果口径。`GET /api/datasets` 查找演示台账，或用 `POST /api/datasets` 提交带 `name`、`csv` 的 JSON。
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
+5. 复核通过后，`POST /api/runs/{id}/booklet` 按待检件用料比例出册；同一运行重复出册返回原版本，对不齐则返回 422 且不出册。负责人调用 `POST /api/booklets/{id}/review` 复核新版。
+6. 印刷班 `POST /api/booklets/claim` 登记领册（按版本和账号幂等，重试不重复登记），随后可 `GET /api/booklets/{id}/export/{table_key}` 下载名册、编码册与取舍明细。待检批更正出新版后，先领到的还能下载原册，其余人领册需等新版复核通过。
 
 ## 代码与配置
 
@@ -33,3 +35,9 @@ API 默认监听 `127.0.0.1:19340`。接口文档在 `/api/docs`，机器可读�
 - `backend/migrations` 和 `backend/scripts` 提供 SQLite 初始化和可重复执行的演示数据装载。
 
 可在 `.env` 中配置 `BACKEND_PORT`、`SEED_DEMO` 和 `JWT_SECRET`。演示账号、默认签名密钥及模拟台账用于本地验证。启用演示数据也可执行 `docker compose exec -T backend python -m scripts.seed_demo`。
+
+## 测试
+
+```sh
+PYTHONPATH=backend python3 -m pytest backend/tests -v
+```
